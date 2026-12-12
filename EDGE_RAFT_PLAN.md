@@ -90,7 +90,7 @@ See [README](README.md) for local tests and [Docker setup](DOCKER.md) for comman
 
 ### Milestone 1 · SQLite gateway
 
-- [x] Open the existing distributed-systems repo and inspect `04-capstone-system`. Start a self-contained Cargo crate under `04-capstone-system/edge-raft-store` if that path is free.
+- [x] Create a standalone Rust crate for the edge gateway and Raft voters.
 - [x] Run `rustc --version` and `cargo --version`. Use Rust and SQLite via `rusqlite` for the gateway outbox. SQLite gives the queue a transactional update and a restart test you can reproduce.
 - [x] Define `Put { request_id, key, value, expected_version }`. Generate the request ID once. Store it with the command and reuse it on every retry.
 - [x] Add two CLI commands, `enqueue KEY VALUE --expect VERSION` and `pending`. Return a request ID only after the SQLite transaction commits.

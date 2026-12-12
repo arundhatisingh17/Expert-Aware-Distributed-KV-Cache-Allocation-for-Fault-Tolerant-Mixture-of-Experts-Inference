@@ -4,3 +4,9 @@ Cargo.lock.bak
 .env
 *.log
 bins.json
+
+.edge/
+gateway.db*
+__pycache__/
+*.pyc
+.venv/

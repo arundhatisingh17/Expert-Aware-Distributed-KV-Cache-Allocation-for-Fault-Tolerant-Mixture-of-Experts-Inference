@@ -1,6 +1,6 @@
 # Three Docker voters and an offline Pi client
 
-Run these from either crate directory. Docker Desktop needs the 172.29.85.0/24 subnet free. Only node 3 publishes a port, restricted to host loopback. The containers share a failure domain, so loss of the Docker host stops the whole cluster.
+Run these from the repository root. Docker Desktop needs the 172.29.85.0/24 subnet free. Node 3 and the monitor publish loopback ports 7900 and 8787. The containers share a failure domain, so loss of the Docker host stops the whole cluster.
 
 ```sh
 docker compose build node1
@@ -14,7 +14,7 @@ Wait a few seconds after launch for election. Each voter owns its named volume m
 
 ## Pi setup
 
-Use the standalone edge-raft-store crate on the Pi. Native builds need Rust 1.100, a C toolchain and protoc (protobuf-compiler on Debian). Run `cargo build --release --locked`. The Pi acts as an offline gateway outside the three voters. From the Pi, open a tunnel to an authorized SSH account on the Docker host, substituting its username and hostname.
+Use the root Cargo crate on the Pi. Native builds need Rust 1.100, a C toolchain and protoc (protobuf-compiler on Debian). Run `cargo build --release --locked`. The Pi acts as an offline gateway outside the three voters. From the Pi, open a tunnel to an authorized SSH account on the Docker host, substituting its username and hostname.
 
 ```sh
 ssh -NT -o ExitOnForwardFailure=yes -L 127.0.0.1:7900:127.0.0.1:7900 USER@DOCKER_HOST
