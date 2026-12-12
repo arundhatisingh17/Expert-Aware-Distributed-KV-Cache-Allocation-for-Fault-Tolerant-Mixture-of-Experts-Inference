@@ -1,0 +1,29 @@
+syntax = "proto3";
+package edge;
+
+// A voter can campaign, grant or reject a vote, or acknowledge a heartbeat.
+message Voter {
+  uint64 node_id = 1;
+  uint64 term = 2;
+  uint64 to = 3;
+  oneof event {
+    VoteRequest request_vote = 4;
+    VoteResponse vote_response = 5;
+    HeartbeatAck heartbeat_ack = 6;
+  }
+}
+message VoteRequest {
+  uint64 last_index = 1;
+  uint64 last_term = 2;
+  bool pre_vote = 3;
+  bytes context = 4;
+  uint64 commit = 5;
+  uint64 commit_term = 6;
+}
+message VoteResponse {
+  bool rejected = 1;
+  bool pre_vote = 2;
+  uint64 commit = 3;
+  uint64 commit_term = 4;
+}
+message HeartbeatAck { bytes context = 1; uint64 commit = 2; }

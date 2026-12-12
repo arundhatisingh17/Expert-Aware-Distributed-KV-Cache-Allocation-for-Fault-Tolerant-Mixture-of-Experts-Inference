@@ -1,0 +1,8 @@
+*
+!src/
+!src/*.rs
+!proto/
+!proto/*.proto
+!Cargo.toml
+!Cargo.lock
+!build.rs

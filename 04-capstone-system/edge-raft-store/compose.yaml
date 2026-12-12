@@ -1,0 +1,47 @@
+name: edge-raft
+x-node: &node
+  image: edge-raft-store:local
+  restart: unless-stopped
+  environment: &env
+    EDGE_PEERS: 172.29.85.11:7811,172.29.85.12:7812,172.29.85.13:7813
+services:
+  node1:
+    <<: *node
+    build: .
+    command: ["node", "1"]
+    volumes: ["one:/data"]
+    networks: {raft: {ipv4_address: 172.29.85.11}}
+  node2:
+    <<: *node
+    command: ["node", "2"]
+    volumes: ["two:/data"]
+    networks: {raft: {ipv4_address: 172.29.85.12}}
+  node3:
+    <<: *node
+    command: ["node", "3"]
+    volumes: ["three:/data"]
+    networks: {raft: {ipv4_address: 172.29.85.13}}
+    environment:
+      <<: *env
+      EDGE_LISTEN: "0.0.0.0:7900"
+    ports: ["127.0.0.1:7900:7900"]
+  monitor:
+    image: python:3.13-alpine
+    command: ["python", "-B", "/monitor/server.py"]
+    restart: unless-stopped
+    read_only: true
+    networks: [raft]
+    ports: ["127.0.0.1:8787:8787"]
+    volumes:
+      - ./monitor:/monitor:ro
+      - one:/db/1:ro
+      - two:/db/2:ro
+      - three:/db/3:ro
+networks:
+  raft:
+    ipam:
+      config: [{subnet: 172.29.85.0/24}]
+volumes:
+  one:
+  two:
+  three:
