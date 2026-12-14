@@ -1,12 +1,16 @@
-# Expert-Aware Distributed KV Cache Allocation for Fault-Tolerant Mixture-of-Experts Inference
+# Edge Raft Store
 
-**Can a scheduler reduce network traffic by placing a prompt’s attention cache near the experts that will process it?** This project explores that question using a replicated Rust store and a Raspberry Pi 5 client.
+A Rust key-value store for clients that lose connectivity. A Raspberry Pi 5 queues edits in SQLite, then sends them to a three-node Raft cluster when the connection returns.
 
-**Working today** — A Pi can queue edits offline in SQLite and replay them through a three-voter Raft cluster. A live dashboard compares the replicas. The test suite exercises leader failure, retries and recovery.
+[Run the demo](#run-the-demo) · [Connect a Pi](DOCKER.md) · [Tests and measurements](#tests-and-measurements) · [Code guide](#code-guide)
 
-**Planned research** — Use the same ordering and version checks to reserve memory for mixture-of-experts (MoE) inference. Paged allocation, expert workers and model benchmarks are on the [implementation roadmap](EDGE_RAFT_PLAN.md).
+### What to try
 
-[Run the demo](#run-the-demo) · [Connect a Pi](DOCKER.md) · [Recording script](DEMO_SCRIPT.md) · [Research design](#research-design)
+- **Disconnect a client.** Queue an edit and watch it move from pending to committed when the client reconnects.
+- **Edit the same key twice offline from different clients.** Compare the stale version with the committed value before resolving the conflict.
+- **Lose a reply.** The integration tests retry a committed request and check that its ID prevents a second write.
+
+The repository also contains a [research design](#research-design) for expert-aware cache placement in mixture-of-experts inference. The measurements below cover the storage system. The [roadmap](EDGE_RAFT_PLAN.md) tracks the proposed inference experiments.
 
 ## What happens when the Pi goes offline?
 
